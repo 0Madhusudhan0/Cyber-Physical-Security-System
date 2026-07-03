@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div
+    style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1rem; flex-wrap: wrap; gap: 2rem;">
+
+    <!-- Login Panel -->
+    <div class="glass-panel" style="width: 100%; max-width: 400px; text-align: center; flex: 1; min-width: 300px;">
+        <h1 style="color: var(--accent-color); margin-bottom: 0.5rem;">SecureHQ</h1>
+        <p style="margin-bottom: 2rem; color: var(--text-secondary);">Physical-Digital Identity Gateway</p>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div
+            style="background: rgba(218, 54, 51, 0.2); color: var(--danger-color); padding: 0.5rem; border-radius: 6px; margin-bottom: 1rem;">
+            {{ messages[0] }}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div style="margin-bottom: 1rem; text-align: left;">
+                <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9em;">Corporate ID</label>
+                <input type="text" name="username" placeholder="e.g., arch_prime"
+                    style="width: 100%; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 2rem; text-align: left;">
+                <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9em;">Access Key</label>
+                <input type="password" name="password" placeholder="••••••••"
+                    style="width: 100%; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); box-sizing: border-box;">
+            </div>
+
+            <!-- Simulation logic: Default to Real-Time Sync (true) -->
+            <input type="hidden" name="sim_hour" id="sim_hour_input" value="12">
+            <input type="hidden" name="use_real_time" id="use_real_time_input" value="true">
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Authenticate Session</button>
+        </form>
+
+        <div style="margin-top: 2rem; font-size: 0.8rem; color: var(--text-secondary); text-align: left;">
+            <p><strong>Dev Credentials:</strong></p>
+            <ul>
+                <li>arch_prime / pass (Lead Architect)</li>
+                <li>devops_01 / pass (DevOps Engineer)</li>
+                <li>dev_jr / pass (Junior Developer)</li>
+            </ul>
+        </div>
+
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <a href="{{ url_for('admin_login') }}"
+                style="color: var(--text-secondary); font-size: 0.85rem; text-decoration: none;">⚙️ System Admin
+                Portal</a>
+        </div>
+    </div>
+
+    <!-- Discrete Manual Override (Fixed Bottom) -->
+    <div
+        style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 1000;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--text-secondary); background: rgba(0,0,0,0.4); padding: 0.5rem 1rem; border-radius: 20px; backdrop-filter: blur(4px); border: 1px solid var(--border-color); cursor: pointer; transition: all 0.3s ease;"
+            onmouseenter="this.style.borderColor='var(--accent-color)'"
+            onmouseleave="this.style.borderColor='var(--border-color)'">
+            <input type="checkbox" id="manual-toggle" onchange="toggleManualMode(this.checked)"
+                style="width: 12px; height: 12px; cursor: pointer;">
+            <label for="manual-toggle" style="cursor: pointer; letter-spacing: 0.05em;">MANUAL OVERRIDE</label>
+        </div>
+
+        <div id="manual-controls"
+            style="display: none; margin-top: 10px; background: var(--card-bg); padding: 1rem; border-radius: 12px; border: 1px solid var(--accent-color); box-shadow: 0 0 20px rgba(0,0,0,0.5); width: 250px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+                <span id="login-time-display"
+                    style="color: var(--accent-color); font-weight: bold; font-family: monospace; font-size: 1.1rem;">12:00</span>
+                <span
+                    style="font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Simulated
+                    Hour</span>
+            </div>
+            <input type="range" id="login-time-slider" min="0" max="23" value="12" oninput="updateLoginTime(this.value)"
+                style="width: 100%; cursor: pointer;">
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleManualMode(manualEnabled) {
+        const controls = document.getElementById('manual-controls');
+        const hiddenSync = document.getElementById('use_real_time_input');
+
+        controls.style.display = manualEnabled ? 'block' : 'none';
+
+        // If Manual is enabled, Sync is disabled (and vice versa)
+        hiddenSync.value = manualEnabled ? "" : "true";
+    }
+
+    function updateLoginTime(val) {
+        document.getElementById('login-time-display').innerText = val + ":00";
+        document.getElementById('sim_hour_input').value = val;
+    }
+</script>
+{% endblock %}

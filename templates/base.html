@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber-Physical Zero Trust</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body {% if session.get('user_id') %}data-timeout="{{ timeout }}" {% endif %}>
+    <div class="content-wrapper">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Inactivity Warning Modal -->
+    {% if session.get('user_id') %}
+    <div id="inactivity-warning"
+        style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 2000; background: rgba(0,0,0,0.9); align-items: center; justify-content: center;">
+        <div class="glass-panel" style="max-width: 400px; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">⏰</div>
+            <h2 style="color: var(--danger-color); margin-bottom: 1rem;">Session Expiring Soon</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Your session will expire in <strong
+                    id="countdown-seconds" style="color: var(--accent-color); font-size: 1.5rem;">10</strong> seconds
+                due to inactivity.</p>
+            <button onclick="dismissWarning()" class="btn btn-primary" style="width: 100%;">I'm Still Here</button>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if session.get('user_id') and session.get('role') != 'System Admin' %}
+    <!-- Simulation Control Panel -->
+    <div id="simulation-panel" class="glass-panel"
+        style="position: fixed; bottom: 20px; right: -280px; width: 300px; z-index: 1000; transition: right 0.3s ease; padding-right: 2.5rem;">
+        <div
+            style="position: absolute; left: -40px; top: 50%; transform: translateY(-50%); background: var(--accent-color); padding: 0.8rem 0.5rem; border-radius: 6px 0 0 6px; cursor: pointer; writing-mode: vertical-rl; font-weight: bold; color: white; font-size: 0.85rem;">
+            🔮 SIMULATOR
+        </div>
+        <h3>🔮 Reality Simulator</h3>
+        <p style="font-size: 0.9em; color: var(--text-secondary);">Simulate physical movement in HQ</p>
+
+        <div style="margin-bottom: 1rem;">
+            <!-- Location Simulation -->
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: var(--primary-color);">📍
+                Current Hub</label>
+            <div style="display: flex; gap: 0.5rem; flex-direction: column; margin-bottom: 1rem;">
+                <select id="zone-selector"
+                    style="width: 100%; padding: 0.5rem; background: var(--bg-color); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;">
+                    <option value="" style="background: var(--bg-color); color: var(--text-primary);">-- Off-Site --
+                    </option>
+                    {% for zone in all_zones %}
+                    <option value="{{ zone.id }}" style="background: var(--bg-color); color: var(--text-primary);">{{
+                        zone.name }}</option>
+                    {% endfor %}
+                </select>
+                <div style="display: flex; gap: 0.5rem;" id="sim-main-controls">
+                    <button onclick="startVerification()" class="btn btn-primary"
+                        style="flex: 1; font-size: 0.8rem;">Change Room</button>
+                    <button onclick="updateZone(0)" class="btn btn-danger" style="flex: 1; font-size: 0.8rem;">Leave
+                        HQ</button>
+                </div>
+            </div>
+
+            <!-- Biometric Verification Flow Removed from sidebar -->
+        </div>
+
+        <div
+            style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem; font-size: 0.8rem;">
+            <div>Present in: <span id="sim-location" class="status-badge status-out">OUT</span></div>
+        </div>
+    </div>
+
+    <!-- Biometric Verification Modal Overlay -->
+    <div id="verification-modal" class="modal-overlay">
+        <div class="modal-content-verification">
+            <h2 style="color: var(--accent-color); margin-bottom: 0.5rem;">🔐 Security Authorization</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 2rem;">Hub Access Request:
+                Physical Presence Required</p>
+
+            <div id="step-badge"
+                style="margin-bottom: 2rem; background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: 1.5rem; justify-content: center;">
+                    <div class="scanner-container" id="badge-scanner" style="width: 80px; height: 80px;">
+                        <div class="scanner-beam" style="display: none;"></div>
+                        <span style="font-size: 2.5rem;">🪪</span>
+                    </div>
+                    <div style="text-align: left;">
+                        <div style="font-weight: bold; color: var(--text-primary); margin-bottom: 0.5rem;">Identity
+                            Token Scan</div>
+                        <button id="btn-scan-badge" onclick="scanBadge()" class="btn btn-primary"
+                            style="padding: 0.5rem 1.5rem; font-size: 0.8rem;">Initialize Scan</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-fingerprint"
+                style="opacity: 0.3; pointer-events: none; background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: 1.5rem; justify-content: center;">
+                    <div class="scanner-container" id="fingerprint-scanner" style="width: 80px; height: 80px;">
+                        <div class="pulse-circle" style="display: none;"></div>
+                        <span style="font-size: 2.5rem;">☝️</span>
+                    </div>
+                    <div style="text-align: left;">
+                        <div style="font-weight: bold; color: var(--text-primary); margin-bottom: 0.5rem;">Biometric
+                            Hash Verification</div>
+                        <button id="btn-scan-finger" onclick="scanFingerprint()" class="btn btn-primary"
+                            style="padding: 0.5rem 1.5rem; font-size: 0.8rem;">Authenticate</button>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeVerificationModal()" class="btn"
+                style="margin-top: 2rem; color: var(--text-secondary); background: transparent; font-size: 0.85rem;">Cancel
+                Request</button>
+        </div>
+    </div>
+
+    <script>
+        // Auto-hide/show simulation panel on hover
+        const simPanel = document.getElementById('simulation-panel');
+        simPanel.addEventListener('mouseenter', () => {
+            simPanel.style.right = '20px';
+        });
+        simPanel.addEventListener('mouseleave', () => {
+            simPanel.style.right = '-280px';
+        });
+    </script>
+
+    <script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/inactivity.js') }}"></script>
+    {% endif %}
+</body>
+
+</html>

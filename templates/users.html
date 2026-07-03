@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav
+    style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: var(--card-bg); border-bottom: 1px solid var(--border-color);">
+    <div style="font-weight: bold; font-size: 1.2rem; color: var(--accent-color);">SecureHQ <span
+            style="font-size: 0.8rem; color: var(--text-secondary); font-weight: normal;">| Identity Management</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <a href="{{ url_for('dashboard') }}" class="btn"
+            style="background: var(--border-color); color: var(--text-primary); padding: 0.5rem 1rem;">Back to
+            Platform</a>
+        <a href="{{ url_for('logout') }}" class="btn"
+            style="background: var(--border-color); color: var(--text-primary); padding: 0.5rem 1rem;">Logout</a>
+    </div>
+</nav>
+
+
+<div style="padding: 2rem; max-width: 1400px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="margin: 0; color: var(--accent-color);">👥 User Management</h1>
+        <button onclick="document.getElementById('add-user-modal').style.display='flex'" class="btn btn-primary">
+            + Provision New User
+        </button>
+    </div>
+
+    <!-- Lead Architects -->
+    <div class="glass-panel" style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem; color: var(--accent-color);">🏗️ Lead Architects</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-secondary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-primary);">
+                        <th style="padding: 1rem;">Username</th>
+                        <th style="padding: 1rem;">Date Joined</th>
+                        <th style="padding: 1rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users if user.role == 'Lead Architect' %}
+                    <tr style="border-bottom: 1px solid rgba(48, 54, 61, 0.5);">
+                        <td style="padding: 1rem; color: var(--text-primary); font-weight: bold;">{{ user.username }}
+                        </td>
+                        <td style="padding: 1rem; color: var(--text-secondary);">{{
+                            user.date_joined.strftime('%Y-%m-%d') if user.date_joined else 'N/A' }}</td>
+                        <td style="padding: 1rem;">
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Revoke access for {{ user.username }}?')">
+                                <button type="submit" class="btn btn-danger"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem;">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- DevOps Engineers -->
+    <div class="glass-panel" style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem; color: var(--success-color);">🚀 DevOps Engineers</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-secondary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-primary);">
+                        <th style="padding: 1rem;">Username</th>
+                        <th style="padding: 1rem;">Date Joined</th>
+                        <th style="padding: 1rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users if user.role == 'DevOps Engineer' %}
+                    <tr style="border-bottom: 1px solid rgba(48, 54, 61, 0.5);">
+                        <td style="padding: 1rem; color: var(--text-primary); font-weight: bold;">{{ user.username }}
+                        </td>
+                        <td style="padding: 1rem; color: var(--text-secondary);">{{
+                            user.date_joined.strftime('%Y-%m-%d') if user.date_joined else 'N/A' }}</td>
+                        <td style="padding: 1rem;">
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Revoke access for {{ user.username }}?')">
+                                <button type="submit" class="btn btn-danger"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem;">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Junior Developers -->
+    <div class="glass-panel" style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem; color: #58a6ff;">👨‍💻 Junior Developers</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-secondary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-primary);">
+                        <th style="padding: 1rem;">Username</th>
+                        <th style="padding: 1rem;">Date Joined</th>
+                        <th style="padding: 1rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users if user.role == 'Junior Developer' %}
+                    <tr style="border-bottom: 1px solid rgba(48, 54, 61, 0.5);">
+                        <td style="padding: 1rem; color: var(--text-primary); font-weight: bold;">{{ user.username }}
+                        </td>
+                        <td style="padding: 1rem; color: var(--text-secondary);">{{
+                            user.date_joined.strftime('%Y-%m-%d') if user.date_joined else 'N/A' }}</td>
+                        <td style="padding: 1rem;">
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Revoke access for {{ user.username }}?')">
+                                <button type="submit" class="btn btn-danger"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem;">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Executives -->
+    <div class="glass-panel" style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem; color: #f778ba;">📈 Executives</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-secondary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-primary);">
+                        <th style="padding: 1rem;">Username</th>
+                        <th style="padding: 1rem;">Date Joined</th>
+                        <th style="padding: 1rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users if user.role == 'Executive' %}
+                    <tr style="border-bottom: 1px solid rgba(48, 54, 61, 0.5);">
+                        <td style="padding: 1rem; color: var(--text-primary); font-weight: bold;">{{ user.username }}
+                        </td>
+                        <td style="padding: 1rem; color: var(--text-secondary);">{{
+                            user.date_joined.strftime('%Y-%m-%d') if user.date_joined else 'N/A' }}</td>
+                        <td style="padding: 1rem;">
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Revoke access for {{ user.username }}?')">
+                                <button type="submit" class="btn btn-danger"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem;">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- System Admins -->
+    <div class="glass-panel" style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem; color: #ffa657;">⚙️ System Admins</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-secondary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-primary);">
+                        <th style="padding: 1rem;">Username</th>
+                        <th style="padding: 1rem;">Date Joined</th>
+                        <th style="padding: 1rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users if user.role == 'System Admin' %}
+                    <tr style="border-bottom: 1px solid rgba(48, 54, 61, 0.5);">
+                        <td style="padding: 1rem; color: var(--text-primary); font-weight: bold;">{{ user.username }}
+                        </td>
+                        <td style="padding: 1rem; color: var(--text-secondary);">{{
+                            user.date_joined.strftime('%Y-%m-%d') if user.date_joined else 'N/A' }}</td>
+                        <td style="padding: 1rem;">
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Revoke access for {{ user.username }}?')">
+                                <button type="submit" class="btn btn-danger"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem;">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Security Leads -->
+    <div class="glass-panel" style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem; color: var(--danger-color);">🛡️ Security Leads</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-secondary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-primary);">
+                        <th style="padding: 1rem;">Username</th>
+                        <th style="padding: 1rem;">Date Joined</th>
+                        <th style="padding: 1rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users if user.role == 'Security Lead' %}
+                    <tr style="border-bottom: 1px solid rgba(48, 54, 61, 0.5);">
+                        <td style="padding: 1rem; color: var(--text-primary); font-weight: bold;">{{ user.username }}
+                        </td>
+                        <td style="padding: 1rem; color: var(--text-secondary);">{{
+                            user.date_joined.strftime('%Y-%m-%d') if user.date_joined else 'N/A' }}</td>
+                        <td style="padding: 1rem;">
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Revoke access for {{ user.username }}?')">
+                                <button type="submit" class="btn btn-danger"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem;">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="add-user-modal"
+    style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); align-items: center; justify-content: center;">
+    <div class="glass-panel" style="width: 90%; max-width: 500px; position: relative;">
+        <button onclick="document.getElementById('add-user-modal').style.display='none'"
+            style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.5rem;">&times;</button>
+        <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">Provision New User</h2>
+
+        <form action="{{ url_for('add_user') }}" method="POST">
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Username</label>
+                <input type="text" name="username" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px;">
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Target Role</label>
+                <select name="role" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px;">
+                    <option value="" style="background: var(--card-bg); color: var(--text-primary);">-- Select Role --
+                    </option>
+                    {% for role in roles %}
+                    <option value="{{ role }}" style="background: var(--card-bg); color: var(--text-primary);">{{ role
+                        }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Temporary
+                    Password</label>
+                <input type="password" name="password" value="pass" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px;">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Provision User</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

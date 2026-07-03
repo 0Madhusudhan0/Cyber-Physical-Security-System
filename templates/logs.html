@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav
+    style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: var(--card-bg); border-bottom: 1px solid var(--border-color);">
+    <div style="font-weight: bold; font-size: 1.2rem; color: var(--accent-color);">SecureHQ <span
+            style="font-size: 0.8rem; color: var(--text-secondary); font-weight: normal;">| Incident & Audit Logs</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <a href="{{ url_for('dashboard') }}" class="btn"
+            style="background: var(--border-color); color: var(--text-primary); padding: 0.5rem 1rem;">Back to
+            Platform</a>
+        {% if session.get('role') == 'System Admin' %}
+        <a href="{{ url_for('manage_users') }}" class="btn"
+            style="background: var(--border-color); color: var(--text-primary); padding: 0.5rem 1rem;">Admin Panel</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}" class="btn"
+            style="background: var(--border-color); color: var(--text-primary); padding: 0.5rem 1rem;">Logout</a>
+    </div>
+</nav>
+
+
+<div style="padding: 2rem; max-width: 1400px; margin: 0 auto;">
+    <!-- Toggle Buttons -->
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem; justify-content: center;">
+        <button id="btn-user-logs" class="btn btn-primary" onclick="showUserLogs()" style="padding: 0.8rem 2rem;">
+            🔍 Access & Authentication
+        </button>
+        <button id="btn-asset-logs" class="btn" onclick="showAssetLogs()"
+            style="padding: 0.8rem 2rem; background: var(--border-color);">
+            💿 Asset Lifecycle Logs
+        </button>
+    </div>
+
+    <!-- Role/User Activity Logs -->
+    <div id="user-logs-section" class="glass-panel">
+        <h2 style="margin-bottom: 1.5rem; color: var(--accent-color);">🔍 Access & Identity Logs</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-secondary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-primary);">
+                        <th style="padding: 1rem;">UTC Timestamp</th>
+                        <th style="padding: 1rem;">Identity</th>
+                        <th style="padding: 1rem;">Designation</th>
+                        <th style="padding: 1rem;">Event</th>
+                        <th style="padding: 1rem;">Metadata</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    {% if log['action'] not in ['DATA_ENTRY', 'DATA_DELETION'] %}
+                    <tr style="border-bottom: 1px solid rgba(48, 54, 61, 0.5); font-family: 'Courier New', monospace;">
+                        <td style="padding: 1rem;">{{ log['timestamp'].strftime('%Y-%m-%d %H:%M:%S') if log['timestamp']
+                            else 'N/A' }}</td>
+                        <td style="padding: 1rem; color: var(--text-primary); font-weight: bold;">{{ log['user'] }}</td>
+                        <td style="padding: 1rem;">{{ log['role'] }}</td>
+                        <td style="padding: 1rem;">
+                            {% if log['action'] == 'LOGIN' %}
+                            <span style="color: var(--success-color);">{{ log['action'] }}</span>
+                            {% elif log['action'] == 'LOGOUT' %}
+                            <span style="color: var(--danger-color);">{{ log['action'] }}</span>
+                            {% elif log['action'] == 'MOVEMENT' %}
+                            <span style="color: var(--accent-color); font-weight: bold;">{{ log['action'] }}</span>
+                            {% elif 'DENIED' in log['action'] or 'BLOCKED' in log['action'] %}
+                            <span style="color: var(--danger-color); font-weight: bold;">{{ log['action'] }}</span>
+                            {% else %}
+                            <span style="color: var(--accent-color);">{{ log['action'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">{{ log['details'] }}</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Asset Data Operations -->
+    <div id="asset-logs-section" class="glass-panel" style="display: none;">
+        <h2 style="margin-bottom: 1.5rem; color: var(--success-color);">💿 Asset Provisioning & Deletion Logs</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-secondary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-primary);">
+                        <th style="padding: 1rem;">Timestamp</th>
+                        <th style="padding: 1rem;">Actor</th>
+                        <th style="padding: 1rem;">Designation</th>
+                        <th style="padding: 1rem;">Operation</th>
+                        <th style="padding: 1rem;">Asset Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    {% if log['action'] in ['DATA_ENTRY', 'DATA_DELETION'] %}
+                    <tr style="border-bottom: 1px solid rgba(48, 54, 61, 0.5); font-family: 'Courier New', monospace;">
+                        <td style="padding: 1rem;">{{ log['timestamp'].strftime('%Y-%m-%d %H:%M:%S') if log['timestamp']
+                            else 'N/A' }}</td>
+                        <td style="padding: 1rem; color: var(--text-primary); font-weight: bold;">{{ log['user'] }}</td>
+                        <td style="padding: 1rem;">{{ log['role'] }}</td>
+                        <td style="padding: 1rem;">
+                            {% if log['action'] == 'DATA_ENTRY' %}
+                            <span style="color: var(--success-color); font-weight: bold;">{{ log['action'] }}</span>
+                            {% elif log['action'] == 'DATA_DELETION' %}
+                            <span style="color: var(--danger-color); font-weight: bold;">{{ log['action'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">{{ log['details'] }}</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showUserLogs() {
+        document.getElementById('user-logs-section').style.display = 'block';
+        document.getElementById('asset-logs-section').style.display = 'none';
+        document.getElementById('btn-user-logs').className = 'btn btn-primary';
+        document.getElementById('btn-asset-logs').className = 'btn';
+        document.getElementById('btn-asset-logs').style.background = 'var(--border-color)';
+    }
+
+    function showAssetLogs() {
+        document.getElementById('user-logs-section').style.display = 'none';
+        document.getElementById('asset-logs-section').style.display = 'block';
+        document.getElementById('btn-asset-logs').className = 'btn btn-primary';
+        document.getElementById('btn-user-logs').className = 'btn';
+        document.getElementById('btn-user-logs').style.background = 'var(--border-color)';
+    }
+</script>
+{% endblock %}

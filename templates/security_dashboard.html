@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav
+    style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: #0d1117; border-bottom: 2px solid var(--danger-color);">
+    <div
+        style="font-weight: bold; font-size: 1.2rem; color: var(--danger-color); display: flex; align-items: center; gap: 0.5rem;">
+        🛡️ CYBER-PHYSICAL SECURITY (SOC)
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <div style="text-align: right; font-size: 0.9rem;">
+            <div>{{ user.username }}</div>
+            <div style="color: var(--text-secondary);">Security Lead</div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn"
+            style="background: var(--border-color); color: var(--text-primary); padding: 0.5rem 1rem;">Logout</a>
+    </div>
+</nav>
+
+<div style="padding: 2rem; max-width: 1400px; margin: 0 auto;">
+
+    <!-- Threat Overview -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="glass-panel" style="border-left: 4px solid var(--danger-color);">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">Physical Breaches Detected</div>
+            <div style="font-size: 2.5rem; font-weight: bold; color: var(--danger-color);">{{ critical_count }}</div>
+        </div>
+        <div class="glass-panel" style="border-left: 4px solid var(--accent-color);">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">Unauthorized Access Attempts</div>
+            <div style="font-size: 2.5rem; font-weight: bold; color: var(--text-primary);">{{ identity_alerts }}</div>
+        </div>
+        <div class="glass-panel" style="border-left: 4px solid var(--success-color);">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">SOC Status</div>
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--success-color); margin-top: 0.5rem;">
+                SURVEILLANCE ACTIVE</div>
+        </div>
+    </div>
+
+    <style>
+        .alert-card {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            animation: fadeIn 0.5s;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .alert-card.critical {
+            border-left-color: var(--danger-color);
+        }
+
+        .alert-title {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .alert-title.critical {
+            color: var(--danger-color);
+        }
+    </style>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+
+        <!-- Live Incident Feed -->
+        <div>
+            <h2 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">🚨
+                Global Security Events</h2>
+
+            <div style="max-height: 600px; overflow-y: auto;">
+                {% for alert in alerts %}
+                <div class="glass-panel alert-card {% if alert.severity == 'Critical' %}critical{% endif %}">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span class="alert-title {% if alert.severity == 'Critical' %}critical{% endif %}">
+                            {{ alert.alert_type }}
+                        </span>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">{{
+                            alert.timestamp.strftime('%H:%M:%S') }}</span>
+                    </div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong>Entity:</strong> {{ alert.user.username }} ({{ alert.user.role }})
+                    </div>
+                    <div
+                        style="color: var(--text-secondary); font-family: monospace; background: rgba(0,0,0,0.2); padding: 0.5rem; border-radius: 4px;">
+                        {{ alert.details }}
+                    </div>
+                    {% if not alert.resolved %}
+                    <div style="margin-top: 1rem; text-align: right;">
+                        <button class="btn btn-danger" style="font-size: 0.8rem;"
+                            onclick="alert('Dispatching Physical Security Response to Hub...')">DISPATCH
+                            RESPONSE</button>
+                        <button class="btn"
+                            style="font-size: 0.8rem; background: var(--border-color); color: white;">ACKNOWLEDGE</button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                {% if not alerts %}
+                <div style="text-align: center; color: var(--text-secondary); padding: 2rem;">No unresolved incidents.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- High Risk Profiles -->
+        <div>
+            <h2 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">⚠️
+                Suspicious User Profiles</h2>
+            {% for user in risky_users %}
+            <div class="glass-panel" style="margin-bottom: 1rem; padding: 1rem;">
+                <div style="display: flex; justify-content: space-between;">
+                    <strong>{{ user.username }}</strong>
+                    <span style="color: var(--danger-color); font-weight: bold;">Risk: {{ user.risk_score }}</span>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">ID: {{ user.id }} |
+                    Role: {{ user.role }}
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                    <button class="btn btn-danger" style="flex: 1; font-size: 0.8rem; padding: 0.4rem;">REVOKE ACCESS</button>
+                    <button class="btn"
+                        style="flex: 1; font-size: 0.8rem; padding: 0.4rem; background: var(--border-color); color: white;">SCREENING</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    setTimeout(() => {
+        location.reload();
+    }, 15000);
+</script>
+{% endblock %}
